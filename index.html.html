@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruiter Interview Practice</title>
+<style>
+:root{--bg:#f4f4f4;--card:#fff;--ink:#161616;--mute:#525252;--line:#d0d0d0;--blue:#0f62fe;--red:#da1e28;--green:#198038;--soft:#edf5ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#161616;color:#fff;padding:14px 20px;font-weight:600}
+header span{font-weight:400;color:#c6c6c6;font-size:13px;margin-left:8px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);padding:22px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}.mute{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:#fff;color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+label{display:block;margin:10px 0;font-size:15px}
+select{font:inherit;padding:6px}
+video{width:100%;max-height:360px;background:#000;display:block;margin-top:10px}
+video.live{transform:scaleX(-1)}
+audio{width:100%;margin-top:10px}
+.q{font-size:20px;font-weight:600;margin:6px 0 12px}
+.tag{display:inline-block;background:var(--soft);color:#0043ce;font-size:12px;padding:2px 10px;border-radius:20px}
+.timer{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.bar{height:6px;background:#e0e0e0}.bar i{display:block;height:100%;background:var(--blue)}
+.rec{color:var(--red);font-weight:600}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--line)}
+.star{background:var(--soft);padding:10px 14px;font-size:14px;margin:12px 0}
+.check label{margin:5px 0;font-size:14px}
+.warn{background:#fff1f1;border-left:4px solid var(--red);padding:10px 14px;font-size:14px;margin:10px 0}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--blue)}
+meter{width:100%;height:14px}
+</style>
+</head>
+<body>
+<header>Interview Practice<span>Unofficial mock · Recruiter role</span></header>
+<main id="app"></main>
+
+<script>
+const BANK = [
+ [
+  "Sourcing strategy",
+  "Tell me about a time you created a sourcing strategy for a hard-to-fill role.",
+  "Role, why it was hard, channels chosen and why, pipeline numbers, hires."
+ ],
+ [
+  "Candidate channels",
+  "Describe how you have used different channels, such as job fairs, agencies, the internet and referrals. Which worked best, and how did you know?",
+  "Compare two or three channels using quality, speed and cost."
+ ],
+ [
+  "Referrals",
+  "Give an example of how you encouraged employee referrals or ran a referral programme.",
+  "What you did to promote it, referrals received, hires, what you changed."
+ ],
+ [
+  "Agencies",
+  "Tell me about a time an agency or vendor was sending unsuitable profiles. What did you do?",
+  "Re-brief, clear criteria, feedback loop, result."
+ ],
+ [
+  "Client needs",
+  "Describe a time you worked to understand a client's business before hiring for them.",
+  "Questions you asked, must-haves vs good-to-haves, how it changed your search."
+ ],
+ [
+  "Client expectations",
+  "Tell me about a time a client or hiring manager had unrealistic expectations.",
+  "Use market data, offer options, agree a revised plan."
+ ],
+ [
+  "Prescreening",
+  "Describe how you prescreened candidates, including a time screening caught a mismatch.",
+  "Your criteria: skills, experience, notice period, salary, location. Then the example."
+ ],
+ [
+  "Execution",
+  "Tell me about a time you had to meet a demanding hiring target.",
+  "Target, weekly plan, tracking, result in numbers."
+ ],
+ [
+  "Planning",
+  "Describe a recruitment plan you made and how you adjusted it when it was not working.",
+  "Plan, warning sign, change, outcome."
+ ],
+ [
+  "Candidate flow",
+  "Tell me about a time your candidate pipeline ran dry. How did you rebuild it?",
+  "Diagnose the cause, new channels, how you kept it steady afterwards."
+ ],
+ [
+  "Quality",
+  "Give an example of how you secured a high-quality candidate that others might have missed or lost.",
+  "How you found them, what mattered to them, how you closed."
+ ],
+ [
+  "Candidate dropout",
+  "Describe a time a selected candidate declined or did not join. What did you do?",
+  "Reason, backup plan, what you do now to prevent it."
+ ],
+ [
+  "Several clients",
+  "Tell me about handling urgent requirements from several clients at once.",
+  "How you prioritised and kept everyone informed."
+ ],
+ [
+  "Teamwork",
+  "Tell me about a time you worked with others to solve a hiring problem.",
+  "Say what you did, not only what the team did."
+ ],
+ [
+  "Motivation",
+  "Why do you want this Recruiter role at IBM in Noida, and how does your experience fit it?",
+  "Match your experience to sourcing, client understanding and prescreening. Add why IBM."
+ ],
+ [
+  "Learning and AI",
+  "Tell me about a new tool you adopted in recruiting or study. How would you use AI responsibly in hiring?",
+  "Result of adoption, then AI with human review, bias checks and privacy."
+ ]
+];
+const REPORTED=[
+ [
+  "Reported",
+  "Why do you want to work for IBM?",
+  "One thing about IBM's work, one thing about the role, one thing you bring."
+ ],
+ [
+  "Reported",
+  "What do you know about IBM?",
+  "Hybrid cloud, AI and consulting. Link it to hiring for those skills."
+ ],
+ [
+  "Reported",
+  "How does your background align with the role you are applying for?",
+  "Match two or three JD points with true examples."
+ ],
+ [
+  "Reported",
+  "How will this position contribute to your short-term and long-term goals?",
+  "Be specific and realistic."
+ ],
+ [
+  "Reported",
+  "Give an example of a time when you had to work in a team.",
+  "Your own part and the result."
+ ],
+ [
+  "Reported",
+  "Tell me about a time you persuaded someone to change their opinion or do something differently.",
+  "Their concern, your evidence, the outcome."
+ ],
+ [
+  "Reported",
+  "Tell me about a time you overcame a particular challenge.",
+  "Use STAR and end with what you learnt."
+ ],
+ [
+  "Reported",
+  "Describe a time you thought differently to find a new way of doing something.",
+  "Old way, your idea, measured improvement."
+ ],
+ [
+  "Reported",
+  "What value would you bring to the organisation?",
+  "Two strengths, each with proof."
+ ],
+ [
+  "Reported",
+  "Where do you see yourself in three years?",
+  "Growth within talent acquisition."
+ ],
+ [
+  "Reported",
+  "Walk us through your recruitment strategy and end-to-end hiring process.",
+  "Requirement, sourcing, screening, interviews, offer, joining."
+ ],
+ [
+  "Reported",
+  "How do you manage your day?",
+  "How you prioritise, track and follow up."
+ ]
+];
+const PREP=60, ANSWER=180, WARMUP=["Warm-up","Introduce yourself and walk us through your experience.","Present, past, future. Aim for about 90 seconds."];
+const CHECKS=["I gave one specific, real example","Situation and task took under 40 seconds","I clearly said what I did (\"I\", not only \"we\")","I stated a result, with a number if possible","I mentioned what I learned","I spoke at a steady pace with few fillers","I looked at the camera","I finished before time ran out"];
+
+const app=document.getElementById("app");
+let cfg={count:5,media:"video",exam:false,warm:true,set:"mix"};
+let stream=null,tick=null,recorder=null,audioCtx=null,meterRaf=0;
+let questions=[],idx=0,answers=[],phase="home",leaves=0,notes="";
+
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const $=id=>document.getElementById(id);
+function render(html){app.innerHTML=html;window.scrollTo(0,0)}
+
+function countdown(total,onDone){
+  clearInterval(tick);
+  const end=Date.now()+total*1000;
+  const step=()=>{
+    const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    const t=$("timer"); if(!t)return;
+    t.textContent=fmt(left); t.classList.toggle("low",left<=20);
+    $("fill").style.width=(100*left/total)+"%";
+    if(left===0){clearInterval(tick);onDone()}
+  };
+  step(); tick=setInterval(step,250);
+}
+
+function speakingHome(){
+  phase="home"; stopAll();
+  render(`<div class="card"><h1>Practise the recorded competency interview</h1>
+  <p>Same timing as your invite: <b>1 minute to prepare, 3 minutes to answer</b> each question.</p>
+  <p class="mute">"Reported" questions are paraphrased from candidate reports across several IBM roles. The rest are based on the job description. Yours may differ. Recordings stay in this browser tab and are lost if you close or refresh it.</p>
+  <label>Number of questions <select id="count">${[2,3,4,5,6].map(n=>`<option ${n===cfg.count?"selected":""}>${n}</option>`).join("")}</select></label>
+  <label>Questions <select id="set"><option value="mix">Mixed</option><option value="rep">Reported by IBM candidates</option><option value="jd">Based on this job description</option></select></label>
+  <label>Record with <select id="media"><option value="video">Camera and microphone</option><option value="audio">Microphone only</option><option value="none">No recording (timer only)</option></select></label>
+  <label><input type="checkbox" id="warm" ${cfg.warm?"checked":""}> Start with a warm-up question</label>
+  <label><input type="checkbox" id="exam" ${cfg.exam?"checked":""}> Exam mode: one attempt, no hints, no review until the end</label>
+  <div class="row"><button id="go">Continue</button><button class="alt" id="menu">Menu</button></div></div>
+  <div class="card"><h2>Answer structure: STAR + Learning</h2>
+  <p><b>Situation</b> (20s) → <b>Task</b> (20s) → <b>Action</b> (90s) → <b>Result</b> (30s) → <b>Learning</b> (15s)</p>
+  <p class="mute">Prepare 5–6 true stories from work, internships or college: a deadline, a conflict, a setback, teamwork, persuasion and something you improved.</p></div>`);
+  $("media").value=cfg.media;
+  $("set").value=cfg.set;
+  $("menu").onclick=home;
+  $("go").onclick=()=>{cfg={set:$("set").value,count:+$("count").value,media:$("media").value,warm:$("warm").checked,exam:$("exam").checked};setup()};
+}
+
+async function setup(){
+  phase="setup";
+  render(`<div class="card"><h2>Check your setup</h2>
+  <div id="status">${cfg.media==="none"?"Recording is off.":"Allow access when your browser asks…"}</div>
+  ${cfg.media==="video"?'<video id="live" class="live" autoplay muted playsinline></video>':""}
+  ${cfg.media!=="none"?'<p class="mute">Say something. The bar should move.</p><meter id="level" min="0" max="1" value="0"></meter>':""}
+  <p class="mute">Quiet room, light in front of you, camera at eye level, other apps closed.</p>
+  <div class="row"><button id="start" ${cfg.media!=="none"?"disabled":""}>Start interview</button><button class="alt" id="back">Back</button></div></div>`);
+  $("back").onclick=speakingHome; $("start").onclick=begin;
+  if(cfg.media==="none")return;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true,video:cfg.media==="video"});
+    if(phase!=="setup"){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;
+    if($("live"))$("live").srcObject=s;
+    $("status").textContent="Ready."; $("start").disabled=false;
+    startMeter();
+  }catch(e){
+    if(phase!=="setup")return;
+    $("status").innerHTML=`<div class="warn">Couldn't open your camera or microphone (${esc(e.name||"error")}). Allow access in the browser's address bar, close other apps using it, then go Back and retry. Or continue with the timer only.</div>`;
+    cfg.media="none"; $("start").disabled=false;
+  }
+}
+
+function startMeter(){
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const an=audioCtx.createAnalyser(); an.fftSize=512;
+    audioCtx.createMediaStreamSource(stream).connect(an);
+    const buf=new Uint8Array(an.fftSize);
+    const loop=()=>{
+      const m=$("level"); if(!m)return;
+      an.getByteTimeDomainData(buf);
+      let sum=0; for(const v of buf)sum+=((v-128)/128)**2;
+      m.value=Math.min(1,Math.sqrt(sum/buf.length)*5);
+      meterRaf=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){}
+}
+
+function begin(){
+  const mix=l=>[...l].sort(()=>Math.random()-0.5);
+  if(cfg.set==="mix"){const h=Math.ceil(cfg.count/2);questions=mix([...mix(REPORTED).slice(0,h),...mix(BANK).slice(0,cfg.count-h)])}
+  else questions=mix(cfg.set==="rep"?REPORTED:BANK).slice(0,cfg.count);
+  if(cfg.warm)questions.unshift(WARMUP);
+  idx=0;answers=[];leaves=0;prep();
+}
+
+function head(){
+  const [tag,q]=questions[idx];
+  return `<span class="tag">${esc(tag)}</span> <span class="mute">Question ${idx+1} of ${questions.length}</span><div class="q">${esc(q)}</div>`;
+}
+
+function prep(){
+  phase="prep"; notes="";
+  render(`<div class="card">${head()}
+  <div>Preparation time</div><div class="timer" id="timer"></div><div class="bar"><i id="fill"></i></div>
+  <div class="star"><b>S</b>ituation · <b>T</b>ask · <b>A</b>ction · <b>R</b>esult · <b>L</b>earning</div>
+  ${cfg.exam?"":`<details><summary>Show hint</summary><p>${esc(questions[idx][2])}</p></details>`}
+  <h3>Keywords</h3><textarea id="notes" placeholder="A few keywords only, not a script"></textarea>
+  <div class="row"><button id="now">Start answering now</button><button class="alt" id="quit">Quit</button></div></div>`);
+  $("notes").oninput=e=>notes=e.target.value;
+  $("now").onclick=answer; $("quit").onclick=quit;
+  countdown(PREP,answer);
+}
+
+function answer(){
+  if(phase!=="prep")return;
+  phase="answer"; clearInterval(tick);
+  const started=Date.now(), at=idx, chunks=[];
+  render(`<div class="card">${head()}
+  <div class="rec">● ${cfg.media==="none"?"Answer aloud now":"Recording"}</div><div class="timer" id="timer"></div><div class="bar"><i id="fill"></i></div>
+  ${cfg.media==="video"?'<video id="live" class="live" autoplay muted playsinline></video>':""}
+  ${notes?`<p class="mute">Your keywords: ${esc(notes)}</p>`:""}
+  <div class="row"><button id="stop">Finish answer</button><button class="alt" id="quit">Quit</button></div></div>`);
+  if($("live"))$("live").srcObject=stream;
+  const done=blob=>{
+    if(phase!=="saving")return;
+    answers[at]={q:questions[at][1],secs:Math.min(ANSWER,Math.round((Date.now()-started)/1000)),
+      url:blob&&blob.size?URL.createObjectURL(blob):null,type:blob?blob.type:"",checks:[]};
+    cfg.exam?next():review();
+  };
+  let finish=()=>{phase="saving";done(null)};
+  if(cfg.media!=="none"&&window.MediaRecorder){
+    try{
+      recorder=new MediaRecorder(stream);
+      recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      recorder.onstop=()=>done(new Blob(chunks,{type:recorder.mimeType||(chunks[0]&&chunks[0].type)||""}));
+      recorder.start(1000);
+      finish=()=>{phase="saving";clearInterval(tick);$("stop").disabled=true;
+        recorder.state!=="inactive"?recorder.stop():done(new Blob(chunks))};
+    }catch(e){recorder=null}
+  }
+  const end=()=>{if(phase==="answer"){clearInterval(tick);finish()}};
+  $("stop").onclick=end; $("quit").onclick=quit;
+  countdown(ANSWER,end);
+}
+
+function player(a,n){
+  if(!a.url)return '<p class="mute">No recording for this answer.</p>';
+  const tag=a.type.startsWith("audio")?"audio":"video";
+  const ext=a.type.includes("mp4")?"mp4":"webm";
+  return `<${tag} controls playsinline src="${a.url}"></${tag}><p><a href="${a.url}" download="answer-${n}.${ext}">Download recording</a></p>`;
+}
+
+function checklist(i){
+  return `<div class="check">${CHECKS.map((c,k)=>`<label><input type="checkbox" data-a="${i}" data-k="${k}" ${answers[i].checks[k]?"checked":""}> ${esc(c)}</label>`).join("")}</div>`;
+}
+function bindChecks(){
+  app.querySelectorAll("[data-a]").forEach(el=>el.onchange=()=>answers[el.dataset.a].checks[el.dataset.k]=el.checked);
+}
+
+function review(){
+  phase="review";
+  const a=answers[idx];
+  render(`<div class="card">${head()}<p>You spoke for <b>${fmt(a.secs)}</b>. ${a.secs<90?"That's short. Add detail to your Action and Result.":a.secs>165?"Close to the limit. Trim the background.":"Good length."}</p>
+  ${player(a,idx+1)}<h3>Watch it back and tick what you did</h3>${checklist(idx)}
+  <div class="row"><button id="next">${idx+1<questions.length?"Next question":"See summary"}</button><button class="alt" id="retry">Try this one again</button></div></div>`);
+  bindChecks();
+  $("next").onclick=next;
+  $("retry").onclick=()=>{a.url&&URL.revokeObjectURL(a.url);answers.length=idx;prep()};
+}
+
+function next(){ idx++; idx<questions.length?prep():summary(); }
+
+function summary(){
+  phase="summary"; stopAll();
+  render(`<div class="card"><h1>Practice complete</h1>
+  <p>You answered ${answers.length} question(s).</p>
+  ${leaves?`<div class="warn">You left this screen ${leaves} time(s). The real assessment prohibits that, so keep everything else closed.</div>`:""}
+  <p class="mute">Download anything you want to keep before starting again.</p></div>
+  ${answers.map((a,i)=>`<div class="card"><h2>${i+1}. ${esc(a.q)}</h2><p class="mute">Length ${fmt(a.secs)}</p>${player(a,i+1)}<details><summary>Self-review checklist</summary>${checklist(i)}</details></div>`).join("")}
+  <div class="row"><button id="again">Practise again with new questions</button></div>`);
+  bindChecks(); $("again").onclick=home;
+}
+
+function stopAll(){
+  clearInterval(tick); cancelAnimationFrame(meterRaf);
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(recorder&&recorder.state!=="inactive"){recorder.onstop=null;recorder.stop()}
+  recorder=null;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}
+}
+function quit(){ if(confirm("Quit this practice session? Recordings will be deleted."))home(); }
+
+/* ---------- Menu ---------- */
+function home(){
+  phase="home"; stopAll();
+  answers.forEach(a=>a.url&&URL.revokeObjectURL(a.url)); answers=[];
+  render(`<div class="card"><h1>Choose a practice section</h1>
+  <p class="mute">IBM may ask for a recorded video, an English test, or both. Follow the invites you receive.</p></div>
+  <div class="card"><h2>Role notes: Recruiter, Noida (147571)</h2><p class="mute">Hybrid · fixed term · day shift · asks for 4–6 years and a Bachelor's degree</p>
+  <details><summary>What the job needs, and what to have ready</summary>
+  <h3>Sourcing strategy</h3><p>A role you planned the search for, and why you chose those channels.</p>
+  <h3>Candidate channels</h3><p>Job fairs, agencies, internet, referral bonus programmes. Know what you used and what each delivered.</p>
+  <h3>Client needs</h3><p>How you learnt a client's business and turned it into screening criteria.</p>
+  <h3>Prescreening</h3><p>Your checklist and a mismatch you caught.</p>
+  <h3>Execution</h3><p>Hiring targets and results: positions filled, time to fill, offer-to-joining ratio. Use only true figures.</p></details></div>
+  <div class="card"><h2>English Language mock test</h2><p>25 questions in 30 minutes: three short readings, vocabulary, voice, errors, blanks, sentence order, listening and reasoning.</p><button id="mE">Start English test</button></div>
+  <div class="card"><h2>Spoken English</h2><p>Read aloud, repeat, short answers, build a sentence and free speaking.</p><button id="mP">Start spoken practice</button></div>
+  <div class="card"><h2>Speaking</h2><p>Recorded answers: 1 minute to prepare, 3 minutes to respond.</p><button id="mS">Start speaking</button></div>
+  <div class="card"><h2>Listening</h2><p>Hear a recruiting message, then answer questions. ${LISTEN.length} clips, 2 plays each.</p><button id="mL">Start listening</button></div>
+  <div class="card"><h2>Writing</h2><p>Basic grammar questions, plus recruiter emails against a 10-minute timer.</p><button id="mW">Start writing</button></div>
+  <div class="card"><h2>Technical round: MS Office</h2><p>Excel, Word and PowerPoint: 20 questions each, easy to hard.</p><button id="mO">Start technical round</button></div>`);
+  $("mE").onclick=mcqTest; $("mP").onclick=()=>{si=0;spoken()}; $("mO").onclick=officeHome; $("mS").onclick=speakingHome; $("mL").onclick=()=>{li=0;score=0;total=0;listen()}; $("mW").onclick=writingHome;
+}
+
+/* ---------- Listening ---------- */
+const LISTEN=[
+ ["Voicemail from a hiring manager","Hi, this is Rahul. About the Java developer role: we now need three people instead of two. Minimum experience goes down from five years to four, but cloud experience is now compulsory. Please send me a shortlist of six profiles by Wednesday afternoon. Interviews will be next Monday, not this Friday.",[
+  ["How many people are needed now?",["Two","Three","Six"],1],
+  ["What is now compulsory?",["Five years of experience","Cloud experience","A degree in computer science"],1],
+  ["When is the shortlist due?",["Wednesday afternoon","Friday","Next Monday"],0]]],
+ ["Call from a candidate","Hello, this is Sneha. I'm calling about my interview tomorrow at eleven. I have a family commitment in the morning, so could we move it to after three in the afternoon? If tomorrow isn't possible, Thursday works any time. Also, my notice period is sixty days, not thirty as written on my form, although my manager may agree to forty five.",[
+  ["What does Sneha want?",["To withdraw her application","To change the interview time","A higher salary"],1],
+  ["What is her actual notice period?",["Thirty days","Forty five days","Sixty days"],2],
+  ["Which backup day did she give?",["Thursday","Friday","Monday"],0]]],
+ ["Team meeting update","Quick update on this month's hiring. We had forty open positions and filled twenty six. The biggest drop off was between offer and joining, mostly because candidates took counter offers. From next week, every recruiter will call accepted candidates once a week until their joining date. Referrals gave us our best quality hires, so we are relaunching the referral campaign in January.",[
+  ["How many positions are still open?",["Fourteen","Twenty six","Forty"],0],
+  ["Where was the biggest drop off?",["Application to screening","Interview to offer","Offer to joining"],2],
+  ["What will recruiters do weekly?",["Post new job adverts","Call accepted candidates","Meet hiring managers"],1]]]
+];
+let li=0,score=0,total=0;
+
+function listen(){
+  phase="listen"; stopAll(); phase="listen";
+  const [title,text,qs]=LISTEN[li];
+  let plays=2;
+  const can="speechSynthesis" in window;
+  render(`<div class="card"><span class="tag">Listening ${li+1} of ${LISTEN.length}</span><div class="q">${esc(title)}</div>
+  <p class="mute">Turn your volume up. Take notes as you listen.</p>
+  <div class="row"><button id="play" ${can?"":"disabled"}>Play (2 left)</button></div>
+  <textarea placeholder="Your notes"></textarea>
+  <details id="tr"><summary>No sound? Show the transcript</summary><p>${esc(text)}</p></details></div>
+  <div class="card">${qs.map((q,i)=>`<h3>${esc(q[0])}</h3>${q[1].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}"> ${esc(o)}</label>`).join("")}<p id="fb${i}"></p>`).join("")}
+  <div class="row"><button id="check">Check answers</button><button class="alt" id="menu">Menu</button></div></div>`);
+  $("play").onclick=()=>{
+    if(!plays)return;
+    plays--; const b=$("play"); b.disabled=true; b.textContent="Playing…";
+    const u=new SpeechSynthesisUtterance(text); u.lang="en-IN"; u.rate=0.95;
+    u.onend=u.onerror=()=>{b.disabled=!plays;b.textContent=`Play (${plays} left)`};
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  };
+  $("menu").onclick=home;
+  let checked=false;
+  $("check").onclick=()=>{
+    if(checked){ li++; li<LISTEN.length?listen():listenEnd(); return; }
+    checked=true;
+    qs.forEach((q,i)=>{
+      const p=app.querySelector(`input[name=q${i}]:checked`), ok=p&&+p.value===q[2];
+      total++; if(ok)score++;
+      $("fb"+i).innerHTML=ok?'<b style="color:var(--green)">Correct</b>':`<b style="color:var(--red)">Answer: ${esc(q[1][q[2]])}</b>`;
+    });
+    app.querySelectorAll("input[type=radio]").forEach(r=>r.disabled=true);
+    $("tr").open=true;
+    $("check").textContent=li+1<LISTEN.length?"Next clip":"See score";
+  };
+}
+function listenEnd(){
+  stopAll();
+  render(`<div class="card"><h1>You scored ${score} of ${total}</h1><p>Note numbers, dates and anything that <b>changed</b> from the original plan.</p><div class="row"><button id="menu">Menu</button></div></div>`);
+  $("menu").onclick=home;
+}
+
+/* ---------- Grammar ---------- */
+const GRAMMAR=[
+ ["She ___ for the Recruiter role last week.",["apply","applied","has apply"],1,"'Last week' is finished time, so use the past tense."],
+ ["I ___ in this company since 2024.",["am working","work","have been working"],2,"'Since' with an action still going on takes the present perfect continuous."],
+ ["Each of the candidates ___ a laptop.",["needs","need","are needing"],0,"'Each' is singular."],
+ ["The interview is ___ Monday ___ 11 a.m.",["in / on","on / at","at / on"],1,"Use 'on' for days and 'at' for clock times."],
+ ["He is ___ honest candidate.",["a","an","the"],1,"'Honest' starts with a vowel sound."],
+ ["Please send me your resume ___ Friday.",["until","by","since"],1,"'By' means no later than."],
+ ["If you ___ the test, we will contact you.",["will clear","cleared","clear"],2,"After 'if' about the future, use the present tense."],
+ ["I look forward to ___ from you.",["hear","hearing","heard"],1,"'Look forward to' is followed by the -ing form."],
+ ["We have received ___ applications this month.",["much","less","many"],2,"Use 'many' with countable nouns."],
+ ["Choose the correct sentence.",["Please revert back at the earliest.","Please reply at your earliest convenience.","Please do the needful reply."],1,"'Revert back' and 'do the needful' are best avoided in professional email."],
+ ["Neither the manager nor the recruiters ___ available.",["is","are","was"],1,"The verb agrees with the nearer subject, 'recruiters'."],
+ ["The team shared ___ feedback.",["its","it's","its'"],0,"'Its' shows possession. 'It's' means 'it is'."],
+ ["Could you tell me where ___?",["is the office","the office is","does the office"],1,"Indirect questions use statement word order."],
+ ["She has ___ experience in hiring than I do.",["more","most","many"],0,"Use 'more' with 'than'."],
+ ["Choose the correctly spelled word.",["Recieve","Receive","Receeve"],1,"'I before e, except after c.'"]
+];
+function grammar(){
+  phase="grammar"; clearInterval(tick);
+  const set=[...GRAMMAR].sort(()=>Math.random()-0.5).slice(0,10);
+  render(`<div class="card"><h1>Grammar basics</h1><p class="mute">10 questions, picked at random.</p></div>
+  ${set.map((q,i)=>`<div class="card"><h3>${i+1}. ${esc(q[0])}</h3>${q[1].map((o,k)=>`<label><input type="radio" name="g${i}" value="${k}"> ${esc(o)}</label>`).join("")}<p id="gf${i}"></p></div>`).join("")}
+  <h2 id="gscore"></h2><div class="row"><button id="gcheck">Check answers</button><button class="alt" id="back">Back</button></div>`);
+  $("back").onclick=writingHome;
+  $("gcheck").onclick=()=>{
+    let n=0;
+    set.forEach((q,i)=>{
+      const p=app.querySelector(`input[name=g${i}]:checked`), ok=p&&+p.value===q[2];
+      if(ok)n++;
+      $("gf"+i).innerHTML=(ok?'<b style="color:var(--green)">Correct.</b> ':`<b style="color:var(--red)">Answer: ${esc(q[1][q[2]])}.</b> `)+esc(q[3]);
+    });
+    app.querySelectorAll("input[type=radio]").forEach(r=>r.disabled=true);
+    $("gscore").textContent=`Score: ${n} of ${set.length}`;
+    $("gcheck").textContent="Try another set"; $("gcheck").onclick=grammar;
+  };
+}
+
+/* ---------- Writing ---------- */
+const WRITE=[
+ ["Rejection email","A candidate, Arjun, reached the final round for a Data Analyst role but was not selected. Write the email.",80,150,
+  "Subject: Your Data Analyst application\n\nHi Arjun,\n\nThank you for the time and effort you put into our interview process for the Data Analyst role. We enjoyed learning about your work.\n\nAfter careful consideration, we have decided to move forward with another candidate. This was not an easy decision, as you reached the final round.\n\nWith your permission, we would like to keep your profile for suitable openings. If you would like feedback on your interviews, I am happy to arrange a short call.\n\nI wish you every success.\n\nKind regards,\n[Your name]"],
+ ["Outreach message","Message a passive candidate with Java and cloud experience about a hybrid opening in Noida.",50,100,
+  "Subject: Java and cloud role in Noida (hybrid)\n\nHi [Name],\n\nYour experience with Java and cloud platforms caught my attention. I am hiring for a hybrid developer role in Noida where those skills are central to the work.\n\nWould you be open to a 15-minute call this week to hear more? No commitment, and if the timing isn't right, I would be glad to stay in touch.\n\nBest regards,\n[Your name]"],
+ ["Update to a hiring manager","Your shortlist will be two days late because several candidates declined. Write to the hiring manager.",70,140,
+  "Subject: Shortlist now due Friday\n\nHi Rahul,\n\nThe shortlist due on Wednesday will reach you on Friday. Several candidates declined, and I don't want to send you profiles that don't meet the requirement.\n\nI have three suitable profiles now, which I can share today so you can start reviewing. For the rest, I have widened the search to referrals and past applicants.\n\nIf you are open to considering four years of experience instead of five, the pool would be larger. Could you let me know by tomorrow?\n\nThanks,\n[Your name]"]
+ ,["Sourcing plan","A client needs 5 Java developers in Noida within 6 weeks. Write a short sourcing plan to the client.",100,180,
+  "Subject: Sourcing plan for 5 Java developers\n\nHi [Name],\n\nHere is my plan to fill the five roles in six weeks.\n\nWeek 1: Confirm must-have skills, experience and salary range. Launch the employee referral campaign and search our past applicants.\nWeeks 1-3: Source on job portals and LinkedIn, and brief two agencies.\nWeeks 2-4: Prescreen for skills, notice period, salary and location, and send you shortlists every Tuesday.\nWeeks 3-6: Interviews, offers and weekly follow-up until joining.\n\nThe main risk is long notice periods, so I will give priority to candidates who can join within 30 days.\n\nCould we meet for 20 minutes this week to confirm the requirements?\n\nRegards,\n[Your name]"]
+];
+const WCHECK=["Clear subject line","Purpose is clear in the first two lines","Polite, professional tone","Clear next step","No promise I can't keep","Proofread for spelling and grammar"];
+let drafts={};
+
+function writingHome(){
+  phase="home"; clearInterval(tick);
+  render(`<div class="card"><h1>Writing practice</h1><h3>Grammar basics</h3><p>10 multiple-choice questions with explanations.</p><button id="gram">Start grammar</button>
+  <p class="mute">Writing tasks: you get 10 minutes each.</p>
+  ${WRITE.map((w,i)=>`<h3>${esc(w[0])}</h3><p>${esc(w[1])}</p><button data-w="${i}">Write this</button>`).join("")}
+  <div class="row"><button class="alt" id="menu">Menu</button></div></div>`);
+  app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>write(+b.dataset.w));
+  $("menu").onclick=home;
+  $("gram").onclick=grammar;
+}
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+function write(i){
+  phase="write";
+  const [title,task,min,max]=WRITE[i];
+  render(`<div class="card"><span class="tag">${esc(title)}</span><div class="q">${esc(task)}</div>
+  <div class="timer" id="timer"></div><div class="bar"><i id="fill"></i></div>
+  <p class="mute">Target ${min}–${max} words · <b id="wc"></b></p>
+  <textarea id="text" style="min-height:260px">${esc(drafts[i]||"")}</textarea>
+  <div class="row"><button id="done">Submit</button><button class="alt" id="back">Back</button></div></div>`);
+  const t=$("text"), count=()=>{drafts[i]=t.value;$("wc").textContent=words(t.value)+" words"};
+  t.oninput=count; count();
+  $("back").onclick=writingHome; $("done").onclick=()=>writeReview(i);
+  countdown(600,()=>writeReview(i));
+}
+function writeReview(i){
+  phase="review"; clearInterval(tick);
+  const [title,,min,max,model]=WRITE[i], text=drafts[i]||"", n=words(text);
+  render(`<div class="card"><h2>${esc(title)}: your draft</h2><p>${n} words. ${n<min?"Shorter than the target.":n>max?"Longer than the target.":"Within the target."}</p>
+  <p style="white-space:pre-wrap">${esc(text)||'<span class="mute">Nothing written.</span>'}</p>
+  <h3>Check your draft</h3><div class="check">${WCHECK.map(c=>`<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div></div>
+  <div class="card"><h2>One sample answer</h2><p style="white-space:pre-wrap">${esc(model)}</p>
+  <div class="row"><button id="edit">Edit my draft</button><button class="alt" id="back">Other tasks</button></div></div>`);
+  $("edit").onclick=()=>write(i); $("back").onclick=writingHome;
+}
+
+/* ---------- English mock test ---------- */
+/* Item: [section, question, options, answerIndex, passage/clip (optional)] */
+const P1="From next month, our Noida office will follow a hybrid schedule. Employees will work from the office three days a week and may choose the other two. Teams that deal with visitors, such as reception and facilities, will continue to follow their current rota.";
+const P2="Hi Neha, thank you for confirming your interview on Tuesday at 2 p.m. Please join ten minutes early to test your audio. Keep a photo ID ready. If you cannot attend, tell us by Monday noon so that we can offer your slot to someone else.";
+const P3="A company found that referred employees stayed longer than those hired through job portals. It raised the referral bonus and received many more referrals. However, retention among the new referrals was lower than before, which suggested that some staff were recommending people they barely knew.";
+const ENGLISH=[
+ ["Reading: office notice","Who will NOT change their schedule?",["Reception and facilities teams","All employees","New joiners"],0,P1],
+ ["Reading: office notice","How many days a week must most employees be in the office?",["Two","Three","Five"],1,P1],
+ ["Reading: email","What should Neha do if she cannot attend?",["Inform them by Monday noon","Join ten minutes late","Send her photo ID"],0,P2],
+ ["Reading: email","Why should she join early?",["To meet other candidates","To test her audio","To fill in a form"],1,P2],
+ ["Reading: short report","What probably lowered retention among new referrals?",["Weaker recommendations","A smaller bonus","Fewer job portals"],0,P3],
+ ["Reading: short report","The best title is:",["Why job portals fail","When a bigger referral bonus backfires","How to cut salaries"],1,P3],
+ ["Synonym","A synonym of 'diligent':",["Hardworking","Careless","Quiet"],0],
+ ["Synonym","A synonym of 'concise':",["Brief","Lengthy","Unclear"],0],
+ ["Antonym","The opposite of 'reluctant':",["Willing","Doubtful","Hesitant"],0],
+ ["Antonym","The opposite of 'scarce':",["Plentiful","Rare","Costly"],0],
+ ["Spelling","Choose the correct spelling.",["Accommodation","Accomodation","Acommodation"],0],
+ ["Active and passive","Passive of: 'The recruiter shortlisted five candidates.'",["Five candidates were shortlisted by the recruiter.","Five candidates have shortlisted the recruiter.","Five candidates are shortlisting by the recruiter."],0],
+ ["Active and passive","Active of: 'The offer letter will be sent by HR.'",["HR will send the offer letter.","HR sends the offer letter.","HR would have sent the offer letter."],0],
+ ["Error spotting","Which part has the error? 'The list of / selected candidates / are on the portal.'",["The list of","selected candidates","are on the portal"],2],
+ ["Error spotting","Which part has the error? 'She is working / in this firm / since 2022.'",["She is working","in this firm","since 2022"],0],
+ ["Error spotting","Which part has the error? 'Kindly send me / the informations / by evening.'",["Kindly send me","the informations","by evening"],1],
+ ["Fill in the blank","He is responsible ___ campus hiring.",["for","of","to"],0],
+ ["Fill in the blank","We waited, ___ the candidate did not join the call.",["but","because","unless"],0],
+ ["Fill in the blank","___ she had little time, she screened every profile.",["Although","Because","Unless"],0],
+ ["Arrange the sentence","P: the interview / Q: we will share / R: after / S: the feedback",["Q S R P","P Q R S","R S Q P"],0],
+ ["Arrange the sentences","1. She then called the best five. 2. Priya received 200 resumes. 3. Finally, three were hired. 4. She first filtered them by skills.",["2-4-1-3","4-2-1-3","2-1-4-3"],0],
+ ["Listening","What time is the interview now?",["10:30","11:30","12:30"],1,{clip:"The interview was planned for half past ten, but the panel is running late, so we will begin at half past eleven."}],
+ ["Listening","What must the candidate send?",["Salary slips","A new resume","A photograph"],0,{clip:"We already have your resume and photograph. Before we release the offer, please email your last three salary slips."}],
+ ["Verbal reasoning","All shortlisted candidates passed the test. Ravi did not pass. So:",["Ravi was not shortlisted","Ravi was shortlisted","Nothing can be said"],0],
+ ["Verbal reasoning","Some recruiters work remotely. Meera is a recruiter. So:",["We cannot tell where Meera works","Meera works remotely","Meera works in the office"],0]
+];
+function mcqTest(){
+  phase="test"; stopAll(); phase="test";
+  const set=ENGLISH, opts=set.map(q=>q[2].map((o,k)=>k).sort(()=>Math.random()-0.5)), plays=set.map(()=>2);
+  let last="";
+  render(`<div class="card" style="position:sticky;top:0"><div class="timer" id="timer"></div><div class="bar"><i id="fill"></i></div></div>
+  ${set.map((q,i)=>{
+    let extra="";
+    if(typeof q[4]==="string"&&q[4]!==last){last=q[4];extra=`<div class="card"><h2>Read</h2><p>${esc(q[4])}</p></div>`}
+    const clip=q[4]&&q[4].clip?`<button class="alt" data-p="${i}">Play (2 left)</button><details><summary>No sound? Show text</summary><p>${esc(q[4].clip)}</p></details>`:"";
+    return `${extra}<div class="card"><span class="tag">${esc(q[0])}</span><h3>${i+1}. ${esc(q[1])}</h3>${clip}${opts[i].map(k=>`<label><input type="radio" name="e${i}" value="${k}"> ${esc(q[2][k])}</label>`).join("")}<p id="ef${i}"></p></div>`}).join("")}
+  <h2 id="escore"></h2><div class="row"><button id="esub">Submit</button><button class="alt" id="menu">Menu</button></div>`);
+  $("menu").onclick=home;
+  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.p; if(!plays[i]||!("speechSynthesis" in window))return;
+    plays[i]--; b.textContent=`Play (${plays[i]} left)`; b.disabled=!plays[i]; say(set[i][4].clip);
+  });
+  let done=false;
+  const finish=()=>{
+    if(done)return; done=true; clearInterval(tick); phase="review";
+    let n=0; const by={};
+    set.forEach((q,i)=>{
+      const p=app.querySelector(`input[name=e${i}]:checked`), ok=!!p&&+p.value===q[3], sec=q[0].split(":")[0];
+      by[sec]=by[sec]||[0,0]; by[sec][1]++; if(ok){n++;by[sec][0]++}
+      $("ef"+i).innerHTML=ok?'<b style="color:var(--green)">Correct</b>':`<b style="color:var(--red)">Answer: ${esc(q[2][q[3]])}</b>`;
+    });
+    app.querySelectorAll("input[type=radio]").forEach(r=>r.disabled=true);
+    $("escore").innerHTML=`Score: ${n} of ${set.length}<div class="mute">${Object.entries(by).map(([k,v])=>`${k} ${v[0]}/${v[1]}`).join(" · ")}</div>`;
+    $("esub").remove(); $("escore").scrollIntoView();
+  };
+  $("esub").onclick=finish;
+  countdown(1800,finish);
+}
+function say(text){
+  if(!("speechSynthesis" in window))return;
+  const u=new SpeechSynthesisUtterance(text); u.lang="en-IN"; u.rate=0.95;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ---------- Spoken English ---------- */
+const SPOKEN=[
+ ["Read aloud","Read this sentence clearly.","Our team will share the interview schedule by Thursday evening."],
+ ["Read aloud","Read this sentence clearly.","Successful candidates must submit their documents before the joining date."],
+ ["Repeat the sentence","Listen once, then repeat it.","Could you please confirm your notice period?",1],
+ ["Repeat the sentence","Listen once, then repeat it.","The hiring manager has moved the interview to Friday morning.",1],
+ ["Short answer","Listen and answer in a few words.","If today is Monday, what day is the day after tomorrow?",1],
+ ["Short answer","Listen and answer in a few words.","Who usually reads a resume, a recruiter or a plumber?",1],
+ ["Build the sentence","Say these in the right order.","the candidate / yesterday / I / called"],
+ ["Free speaking","Think for 30 seconds, then speak for 45 seconds.","A skill you learnt recently."],
+ ["Free speaking","Think for 30 seconds, then speak for 45 seconds.","Is working from home better than working in an office?"]
+];
+let si=0;
+function spoken(){
+  phase="spoken"; stopAll(); phase="spoken";
+  const [tag,how,text,hear]=SPOKEN[si];
+  let rec=null, url=null, played=false;
+  render(`<div class="card"><span class="tag">${tag}</span> <span class="mute">${si+1} of ${SPOKEN.length}</span><p>${how}</p>
+  ${hear?'<button class="alt" id="hear">Play once</button><details><summary>No sound? Show text</summary><p>'+esc(text)+'</p></details>':`<div class="q">${esc(text)}</div>`}
+  <div class="row"><button id="rec">Record</button><button class="alt" id="nx">${si+1<SPOKEN.length?"Next":"Finish"}</button><button class="alt" id="menu">Menu</button></div><div id="play"></div></div>`);
+  if(hear)$("hear").onclick=()=>{if(played)return;played=true;$("hear").disabled=true;say(text)};
+  const leave=to=>{if(rec&&rec.state!=="inactive"){rec.onstop=null;rec.stop()}stopAll();url&&URL.revokeObjectURL(url);to()};
+  $("menu").onclick=()=>leave(home);
+  $("nx").onclick=()=>leave(()=>{si++;si<SPOKEN.length?spoken():home()});
+  $("rec").onclick=async()=>{
+    const b=$("rec");
+    if(rec&&rec.state==="recording"){rec.stop();return}
+    b.disabled=true;
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!b.isConnected){s.getTracks().forEach(t=>t.stop());return}
+      stream=s; const chunks=[]; rec=new MediaRecorder(s);
+      rec.ondataavailable=e=>chunks.push(e.data);
+      rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());url&&URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));
+        $("play").innerHTML=`<audio controls src="${url}"></audio>${hear?`<p class="mute">You heard: ${esc(text)}</p>`:""}`;b.textContent="Record again"};
+      rec.start(); b.textContent="Stop"; b.disabled=false;
+    }catch(e){b.disabled=false;$("play").innerHTML='<div class="warn">Microphone not available. Say your answer aloud instead.</div>'}
+  };
+}
+
+/* ---------- MS Office ---------- */
+/* MCQ: [question, correct, wrong, wrong, explanation]. Listed easy (1-6), medium (7-12), hard (13-18). */
+const OFFICE={
+ Excel:{mcq:[
+  ["Which formula adds cells A1 to A10?","=SUM(A1:A10)","=ADD(A1:A10)","=TOTAL(A1:A10)","SUM adds a range."],
+  ["Every Excel formula starts with:","=","#","@","The equals sign tells Excel to calculate."],
+  ["Where column B meets row 4, the cell is:","B4","4B","B:4","Column letter comes first, then row number."],
+  ["Which function finds the average experience of candidates?","AVERAGE","MEAN","MIDDLE","AVERAGE gives the arithmetic mean."],
+  ["Which shows only Noida candidates without deleting other rows?","Filter","Merge","Delete","Filter hides rows that don't match."],
+  ["How do you keep the header row visible while scrolling?","Freeze Panes","Wrap Text","Page Break","It is on the View tab."],
+  ["Which counts candidates marked 'Selected' in column C?","=COUNTIF(C:C,\"Selected\")","=COUNT(C:C,\"Selected\")","=SUMIF(C:C,\"Selected\")","COUNTIF counts cells meeting a condition."],
+  ["In $A$1, what do the $ signs do?","Keep the reference fixed when copied","Format as currency","Lock the file","This is an absolute reference."],
+  ["How do you create a drop-down for 'Interview status'?","Data Validation","Goal Seek","Format Painter","Use Data Validation with the List option."],
+  ["Which highlights duplicate email IDs?","Conditional Formatting","Text to Columns","Freeze Panes","Highlight Cells Rules, then Duplicate Values."],
+  ["What does =IF(B2>=4,\"Yes\",\"No\") return when B2 is 4?","Yes","No","An error",">= includes 4."],
+  ["Which removes extra spaces from a name?","TRIM","CLEAR","CUT","TRIM removes leading, trailing and repeated spaces."],
+  ["Which counts Referral candidates who also Joined?","COUNTIFS","COUNTIF with one condition","COUNTA","COUNTIFS accepts several conditions."],
+  ["What is one advantage of XLOOKUP over VLOOKUP?","It can return a value from the left of the lookup column","It works in every old Excel version","It sorts the data","VLOOKUP only looks to the right."],
+  ["In VLOOKUP, what does FALSE as the last argument mean?","Exact match","Approximate match","Ignore errors","Use FALSE when matching IDs."],
+  ["How do you refresh a Pivot Table after the source data changes?","Right-click it and choose Refresh","It always updates instantly","Retype the headings","Pivot Tables need a refresh."],
+  ["Which shows 'Not found' instead of a lookup error?","IFERROR","ISBLANK","NOT","IFERROR replaces an error with your value."],
+  ["Which gives the working days between two dates?","NETWORKDAYS","DAYS","TODAY","NETWORKDAYS skips weekends and listed holidays; useful for time to fill."]
+ ],
+ sc:[
+  ["Hiring tracker. (a) Count Referral candidates who Joined. (b) Mark each candidate Eligible if experience is 4 to 6 years. (c) How would you compare sources?",
+   [["Row","A: Name","B: Source","C: Years","D: Status"],[2,"Asha","Referral",5,"Joined"],[3,"Ben","Portal",3,"Rejected"],[4,"Chitra","Agency",6,"Joined"],[5,"Dev","Referral",4,"Offered"],[6,"Esha","Portal",7,"Rejected"],[7,"Farhan","Referral",2,"Joined"]],
+   "(a) =COUNTIFS(B2:B7,\"Referral\",D2:D7,\"Joined\") gives 2.\n(b) In E2: =IF(AND(C2>=4,C2<=6),\"Eligible\",\"Not eligible\"), then copy down. Asha, Chitra and Dev are eligible.\n(c) Insert a Pivot Table with Source in Rows, Status in Columns and Count of Name in Values."],
+  ["An agency sent a messy list: names with extra spaces and mixed capitals, repeated emails, and phone numbers kept on a second sheet called Contacts (A: email, B: phone). Clean it and add the phone numbers.",
+   [["Row","A: Name","B: Email"],[2,"  priya  SHARMA","priya@x.com"],[3,"Rohit verma ","rohit@x.com"],[4,"priya sharma","priya@x.com"]],
+   "1. Keep a copy of the original.\n2. In a helper column: =PROPER(TRIM(A2)), copy down, then paste as values.\n3. Data > Remove Duplicates, based on Email.\n4. Phone: =XLOOKUP(B2,Contacts!A:A,Contacts!B:B,\"Not found\")\n5. Filter for 'Not found' and follow up."]
+ ]},
+ Word:{mcq:[
+  ["Which shortcut saves a document?","Ctrl + S","Ctrl + P","Ctrl + N","S for save."],
+  ["Which shortcut makes selected text bold?","Ctrl + B","Ctrl + I","Ctrl + U","I is italic and U is underline."],
+  ["Which shortcut undoes the last action?","Ctrl + Z","Ctrl + X","Ctrl + Y","Ctrl + Y redoes."],
+  ["Where do you put text that repeats at the top of every page?","Header","Footnote","Caption","Headers repeat on each page."],
+  ["Which tool checks spelling and grammar?","Editor / Spelling & Grammar","Mail Merge","Watermark","It is on the Review tab, and F7 opens it."],
+  ["Which list suits steps that must happen in order?","Numbered list","Bulleted list","No list","Numbers show sequence."],
+  ["What does Ctrl + H open?","Find and Replace","Help","Header","It opens the Replace tab."],
+  ["Which starts a new page?","Ctrl + Enter","Shift + Enter","Alt + Enter","Ctrl + Enter inserts a page break."],
+  ["Which copies formatting from one paragraph to another?","Format Painter","Paste","AutoCorrect","The brush icon on the Home tab."],
+  ["What is needed for an automatic table of contents?","Heading styles","Bold text","Large fonts","The table is built from Heading styles."],
+  ["Which adds 'CONFIDENTIAL' faintly behind the text?","Watermark","Footnote","Drop Cap","It is on the Design tab."],
+  ["What does Shift + Enter do?","Adds a line break within the same paragraph","Adds a page break","Closes the file","It does not start a new paragraph."],
+  ["Which sends one offer letter to many candidates with their own details?","Mail Merge","Track Changes","Columns","Mail Merge fills fields from a list."],
+  ["Which shows a reviewer's edits so you can accept or reject them?","Track Changes","Read Aloud","Word Count","Ctrl + Shift + E turns it on or off."],
+  ["One page in the middle must be landscape. What do you insert around it?","Section breaks","Only page breaks","Text boxes","Orientation is set per section."],
+  ["To give a later section a different header, what do you turn off first?","Link to Previous","Spell Check","Ruler","Linked headers copy the section before."],
+  ["How do you repeat a table's heading row on every page?","Repeat Header Rows","Freeze Panes","Merge Cells","It is on the table's Layout tab."],
+  ["Which allows others to fill in a form but not change the rest?","Restrict Editing","Compare","Navigation Pane","Choose 'Filling in forms' under Restrict Editing."]
+ ],
+ sc:[
+  ["You must send personalised interview invites to 40 candidates. Their names, dates and times are in an Excel sheet. How would you do it in Word?",null,
+   "1. Check the sheet has one header row: Name, Email, Date, Time.\n2. Mailings > Start Mail Merge > E-mail Messages (or Letters).\n3. Select Recipients > Use an Existing List.\n4. Insert Merge Fields where the details go.\n5. Preview Results. Check date and time formats.\n6. Finish & Merge > Send E-mail Messages, using the Email column.\nSend a test to yourself first."],
+  ["A hiring manager and an HR lead each edited their own copy of a job description. Produce one final version with a clear record of changes.",null,
+   "1. Review > Compare > Combine, and choose both copies.\n2. Go through each tracked change and Accept or Reject.\n3. Resolve and delete comments.\n4. Run spelling and grammar.\n5. Confirm no tracked changes remain, then save a copy as PDF."]
+ ]},
+ PowerPoint:{mcq:[
+  ["Which key starts a slide show from the first slide?","F5","F2","F12","F5 starts at slide 1."],
+  ["What does Ctrl + M do?","Adds a new slide","Mutes audio","Closes the show","It inserts a new slide."],
+  ["Which key ends a slide show?","Esc","Tab","Home","Esc returns to editing."],
+  ["Where do you write points only the presenter sees?","Speaker notes","Title box","Footer","Notes appear in Presenter View."],
+  ["Which gives all slides a consistent set of colours and fonts?","Theme","Transition","Animation","Themes are on the Design tab."],
+  ["The effect between one slide and the next is a:","Transition","Animation","Theme","Animations act on objects within a slide."],
+  ["Which starts the show from the current slide?","Shift + F5","F5","Ctrl + F5","Shift + F5 starts where you are."],
+  ["Which is best for showing hiring process steps?","SmartArt","WordArt","Screenshot","SmartArt has process layouts."],
+  ["Which chart best compares hires by source?","Bar chart","Scatter chart","Radar chart","Bars compare categories clearly."],
+  ["Which view is best for reordering many slides?","Slide Sorter","Notes Page","Reading View","You can drag thumbnails."],
+  ["How do you keep a backup slide in the file but skip it in the show?","Hide Slide","Delete it","Make it small","Hidden slides are skipped."],
+  ["What does pressing B do during a slide show?","Blanks the screen to black","Goes back a slide","Bolds text","Press B again to return."],
+  ["What changes the logo and fonts on every slide at once?","Slide Master","Animation Pane","Notes Master","Master edits flow to the layouts."],
+  ["Which transition smoothly moves objects between two similar slides?","Morph","Wipe","Cut","Morph is in newer versions of PowerPoint."],
+  ["To make several animations play in a set order, use the:","Animation Pane","Slide Sorter","Format Painter","You can reorder and time effects there."],
+  ["How do you reduce a deck made large by photos?","Compress Pictures","Add transitions","Change the theme","It lowers image resolution."],
+  ["What makes an object animate only when a particular shape is clicked?","Trigger","Transition","Theme variant","Set it under Animations > Trigger."],
+  ["How do you stop custom fonts changing on another computer?","Embed fonts in the file","Rename the file","Use more slides","The option is under Save settings in Windows."]
+ ],
+ sc:[
+  ["Your manager wants a 5-slide monthly hiring update: 20 open roles, 12 filled; hires from referrals 6, job portals 4, agencies 2. Plan the slides.",null,
+   "1. Summary: 12 of 20 roles filled (60%), 8 still open.\n2. Hires by source: bar chart showing referrals 6, portals 4, agencies 2.\n3. Open roles: table with owner, stage and target date.\n4. Risks: the main blockers and what you are doing.\n5. Next steps and decisions needed.\nUse one message per slide, headlines that state the finding, and little text."],
+  ["Ten minutes before a campus hiring talk, you find the deck has mixed fonts, the logo in different places and a video that may not play. What do you do?",null,
+   "1. Test the video first; move the file next to the deck or embed it, and keep a screenshot as backup.\n2. Fix fonts with Home > Replace > Replace Fonts.\n3. Place the logo once on the Slide Master and remove the copies.\n4. Run the show from F5 on the actual screen.\n5. Save a PDF as a fallback."]
+ ]}
+};
+const level=i=>i<6?"Easy":i<12?"Medium":i<18?"Hard":"Scenario";
+function officeHome(){
+  phase="home"; stopAll();
+  render(`<div class="card"><h1>Technical round: MS Office</h1><p class="mute">Each section has 20 questions: 6 easy, 6 medium, 6 hard and 2 practical scenarios.</p>
+  ${Object.keys(OFFICE).map(k=>`<h3>${k}</h3><button data-o="${k}">Start ${k}</button>`).join("")}
+  <div class="row"><button class="alt" id="menu">Menu</button></div></div>`);
+  app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>office(b.dataset.o));
+  $("menu").onclick=home;
+}
+function office(k){
+  phase="office";
+  const {mcq,sc}=OFFICE[k];
+  const opts=mcq.map(q=>[q[1],q[2],q[3]].sort(()=>Math.random()-0.5));
+  const table=t=>t?`<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px">${t.map(r=>`<tr>${r.map(c=>`<td style="border:1px solid var(--line);padding:4px 10px;white-space:pre">${esc(String(c))}</td>`).join("")}</tr>`).join("")}</table></div>`:"";
+  render(`<div class="card"><h1>${k}</h1></div>
+  ${mcq.map((q,i)=>`<div class="card"><span class="tag">${level(i)}</span><h3>${i+1}. ${esc(q[0])}</h3>${opts[i].map((o,j)=>`<label><input type="radio" name="o${i}" value="${j}"> ${esc(o)}</label>`).join("")}<p id="of${i}"></p></div>`).join("")}
+  ${sc.map((x,i)=>`<div class="card"><span class="tag">Scenario</span><h3>${19+i}. ${esc(x[0])}</h3>${table(x[1])}<p class="mute">Try it in ${k} if you can, then write your steps.</p><textarea></textarea><details><summary>Show model answer</summary><p style="white-space:pre-wrap">${esc(x[2])}</p></details></div>`).join("")}
+  <h2 id="oscore"></h2><div class="row"><button id="ocheck">Check answers</button><button class="alt" id="back">Back</button></div>`);
+  $("back").onclick=officeHome;
+  $("ocheck").onclick=()=>{
+    let n=0; const by={Easy:0,Medium:0,Hard:0};
+    mcq.forEach((q,i)=>{
+      const p=app.querySelector(`input[name=o${i}]:checked`), ok=!!p&&opts[i][p.value]===q[1];
+      if(ok){n++;by[level(i)]++}
+      $("of"+i).innerHTML=(ok?'<b style="color:var(--green)">Correct.</b> ':`<b style="color:var(--red)">Answer: ${esc(q[1])}.</b> `)+esc(q[4]);
+    });
+    app.querySelectorAll("input[type=radio]").forEach(r=>r.disabled=true);
+    $("oscore").innerHTML=`Score: ${n} of 18<div class="mute">${Object.entries(by).map(([a,b])=>`${a} ${b}/6`).join(" · ")}. Compare the 2 scenarios with the model answers yourself.</div>`;
+    $("ocheck").textContent="Try again"; $("ocheck").onclick=()=>office(k);
+  };
+}
+
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(phase==="prep"||phase==="answer"))leaves++});
+home();
+</script>
+</body>
+</html>
